@@ -1,4 +1,4 @@
-# Streamlit app. From the main project folder run:  streamlit run app/app.py
+# Streamlit app: shortcut audit for early-exit networks. From the main project folder run:  streamlit run app/app.py
 import sys
 from pathlib import Path
 
@@ -28,9 +28,9 @@ def load_model(filename):
     return model.eval()
 
 
-def overlay(image, cam):
+def overlay(image, cam, strength):
     colours = matplotlib.colormaps["jet"](cam.numpy())[..., :3] * 255
-    mixed = 0.6 * np.asarray(image, dtype=float) + 0.4 * colours
+    mixed = (1 - strength) * np.asarray(image, dtype=float) + strength * colours
     return Image.fromarray(mixed.astype(np.uint8))
 
 
@@ -41,58 +41,122 @@ def stopping_exit(results, level):
     return 2
 
 
-def demo_tab():
-    name = st.radio("Model", list(MODELS), horizontal=True)
+def level_guide(results):
+    """Which exit answers at every possible slider level, for this image."""
+    rows, low = [], 0.5
+    for i in range(2):
+        conf = results[i][1]
+        if conf > low:
+            rows.append((f"{low:.1%} to {conf:.1%}" if i == 0 or low == 0.5
+                         else f"above {low:.1%}, up to {conf:.1%}", i))
+            low = conf
+    rows.append(("50% to 100%" if low == 0.5 else f"above {low:.1%}", 2))
+    return {"If the required confidence is": [r[0] for r in rows],
+            "It stops at": [EXITS[i] for _, i in rows],
+            "And answers": [CLASSES[results[i][0]] for _, i in rows]}
+
+
+def verdict(results, stop, truth):
+    pred, conf, _ = results[stop]
+    final = results[2][0]
+    label = "Final exit" if stop == 2 else EXITS[stop]
+    text = f"**{label} answers: {CLASSES[pred]}** ({conf:.1%} confident)"
+    if truth is not None:
+        if pred == truth:
+            st.success(text + ". This matches the actual bird type.", icon="✅")
+        else:
+            st.error(text + f". Wrong: the actual type is {CLASSES[truth]}.", icon="🚨")
+    elif pred != final:
+        st.warning(text + f". The final exit disagrees: {CLASSES[final]}.", icon="⚠️")
+    else:
+        st.info(text + ".", icon="🔎")
+    if stop < 2 and pred != final:
+        st.caption("Stopping early changes the answer for this image.")
+
+
+def audit(name, image, level, truth, show_maps, strength):
     info = MODELS[name]
     if not (ROOT / "models" / info["file"]).exists():
         st.error(f"Missing file: models/{info['file']}")
         return
-
-    level = st.slider("Confidence needed to stop early", 0.50, 1.00, 0.90, 0.01)
-    st.caption(f"Level chosen on validation data for this model: {info['chosen']}. "
-               "Moving the slider is for exploring.")
-    upload = st.file_uploader("Upload a bird image", type=["jpg", "jpeg", "png"])
-    truth = st.selectbox("Actual bird type (if you know it)",
-                         ["I don't know"] + CLASSES)
-    if upload is None:
-        st.info("Upload an image to begin.")
-        return
-
-    try:
-        image = ImageOps.exif_transpose(Image.open(upload)).convert("RGB")
-    except (OSError, ValueError):
-        st.error("That file could not be read as an image.")
-        return
-    image = image.resize((224, 224))   # same resizing as in training
-
     results = gradcam(load_model(info["file"]), transform(image).unsqueeze(0))
     stop = stopping_exit(results, level)
-    pred, conf, _ = results[stop]
-    st.subheader(f"Stops at {EXITS[stop]}: {CLASSES[pred]} ({conf:.1%} confident)")
+    verdict(results, stop, truth)
 
-    st.image(image, caption="Model input", width=224)
-    st.write("All three exits are run here so that you can compare them.")
     for i, (column, (pred, conf, cam)) in enumerate(zip(st.columns(3), results)):
-        with column:
-            st.markdown(f"**{EXITS[i]}**" + (" ⬅️ stops here" if i == stop else ""))
-            st.write(f"Answer: {CLASSES[pred]}")
-            st.write(f"Confidence: {conf:.1%}")
-            if truth != "I don't know":
-                st.write("✅ Correct" if CLASSES[pred] == truth else "❌ Wrong")
-            st.image(overlay(image, cam), width="stretch")
-            if cam.max() == 0:
+        with column, st.container(border=True):
+            status = "Stops here" if i == stop else ("Not needed" if i > stop else "Passed on")
+            colour = "blue" if i == stop else "gray"
+            st.markdown(f"**{EXITS[i]}** &nbsp; :{colour}-badge[{status}]")
+            picture = overlay(image, cam, strength) if show_maps else image
+            st.image(picture, width="stretch")
+            st.markdown(f"#### {CLASSES[pred].capitalize()}")
+            st.progress(conf, text=f"{conf:.1%} confident")
+            if truth is not None:
+                st.markdown(":green-badge[Correct]" if pred == truth
+                            else ":red-badge[Wrong]")
+            if show_maps and cam.max() == 0:
                 st.caption("Blank heatmap")
-    st.caption("Heatmaps show areas with positive influence on that exit's answer. "
-               "Each is scaled separately. They are clues, not proof. "
-               "The model only knows 'land bird' and 'waterbird', so it will give "
-               "one of these answers even for a picture with no bird.")
+
+    with st.expander("What happens at other confidence levels?"):
+        st.table(level_guide(results))
+
+
+def demo_tab():
+    controls, output = st.columns([1, 3], gap="large")
+    with controls:
+        upload = st.file_uploader("Bird image", type=["jpg", "jpeg", "png"])
+        answer = st.selectbox("Actual bird type", ["Not given"] + CLASSES)
+        view = st.radio("Model", list(MODELS) + ["Compare both"])
+        level = st.slider("Confidence needed to stop early", 0.50, 1.00, 0.90, 0.01)
+        st.caption("Chosen on validation data: Original 0.99, Balanced 0.60. "
+                   "Use the slider to explore.")
+        show_maps = st.toggle("Show Grad-CAM", value=True)
+        strength = st.slider("Heatmap strength", 0.1, 0.7, 0.4, 0.05,
+                             disabled=not show_maps)
+
+    with output:
+        if upload is None:
+            with st.container(border=True):
+                st.markdown("### Start an audit\n"
+                            "1. Upload a picture of a bird. Try one on an unusual "
+                            "background.\n"
+                            "2. Tell the app the actual bird type, if you know it.\n"
+                            "3. Move the confidence level and watch where the model stops.")
+            return
+        try:
+            image = ImageOps.exif_transpose(Image.open(upload)).convert("RGB")
+        except (OSError, ValueError):
+            st.error("That file could not be read as an image.")
+            return
+        image = image.resize((224, 224))   # same resizing as in training
+        truth = CLASSES.index(answer) if answer in CLASSES else None
+
+        for name in (list(MODELS) if view == "Compare both" else [view]):
+            st.subheader(f"{name} model")
+            audit(name, image, level, truth, show_maps, strength)
+
+        st.caption("All three exits run here for comparison, so this screen does not "
+                   "measure speed. Heatmaps are scaled separately and are clues, not "
+                   "proof. The model only knows 'land bird' and 'waterbird', even for "
+                   "a picture with no bird.")
 
 
 def results_tab():
-    st.subheader("Worst-group test accuracy (every image answered at each exit)")
-    st.table({"Exit": EXITS,
-              "Original": ["0.8%", "1.2%", "49.5%"],
-              "Balanced": ["42.4%", "30.1%", "59.3%"]})
+    st.subheader("What balanced training changed at the final exit")
+    a, b, c = st.columns(3)
+    a.metric("Worst-group test accuracy", "59.3%", "+9.8 points vs original", border=True)
+    b.metric("8-bit model size", "11.3 MB", "-33.4 MB from 32-bit", delta_color="inverse",
+             border=True)
+    c.metric("Balanced worst group at 8-bit", "55.6%", "-3.7 points vs 32-bit",
+             border=True)
+
+    st.subheader("Worst-group test accuracy (%) at each exit")
+    st.caption("Every test image is answered at every exit.")
+    st.bar_chart({"Exit": EXITS, "Original": [0.8, 1.2, 49.5],
+                  "Balanced": [42.4, 30.1, 59.3]},
+                 x="Exit", y=["Original", "Balanced"], stack=False,
+                 y_label="Accuracy (%)")
 
     st.subheader("Early exiting, original model")
     st.table({"Level": ["0.7", "0.9", "0.95", "0.99"],
@@ -108,23 +172,45 @@ def results_tab():
               "Size (MB)": ["44.7", "11.3", "44.7", "11.3"],
               "Worst group": ["49.5%", "47.0%", "59.3%", "55.6%"],
               "Time, all exits (ms)": ["40.57", "26.20", "35.90", "23.48"]})
-    st.caption("One training run of each model. Waterbirds is a benchmark with birds "
-               "placed on backgrounds, so results may not carry over to real photos. "
-               "This demo runs the 32-bit PyTorch models.")
 
+    st.subheader("Grad-CAM examples")
     for title, file in [("Original", "gradcam_resnet18_exits.png"),
                         ("Balanced", "gradcam_resnet18_exits_balanced.png")]:
         path = ROOT / "results" / file
         if path.exists():
-            with st.expander(f"Grad-CAM examples: {title} model"):
+            with st.expander(f"{title} model"):
                 st.image(str(path))
 
 
-st.set_page_config(page_title="Fast but Fooled?", layout="wide")
+def method_tab():
+    st.subheader("The question")
+    st.write("Early-exit networks can answer before using all their layers. Do those "
+             "early answers rely on shortcuts such as the background?")
+    st.subheader("How we test it")
+    st.markdown(
+        "- **Model:** ResNet-18 with exits after layer2, layer3 and layer4\n"
+        "- **Data:** Waterbirds, where bird type and background are often linked\n"
+        "- **Training:** the three exit losses are added; one version samples the "
+        "four groups equally on average\n"
+        "- **Checks:** accuracy for each group, confident mistakes, exit levels, "
+        "speed, Grad-CAM and 8-bit quantization")
+    st.subheader("Limits")
+    st.markdown(
+        "- One training run of each model\n"
+        "- A benchmark with birds placed on backgrounds, so results may not carry "
+        "over to real photos\n"
+        "- Group gaps and heatmaps do not prove why a single answer was given\n"
+        "- This demo runs the 32-bit PyTorch models")
+
+
+st.set_page_config(page_title="Fast but Fooled?", page_icon="🔎", layout="wide")
 st.title("Fast but Fooled?")
-st.write("When a model answers early, can we trust it?")
-demo, findings = st.tabs(["Live demo", "Test results"])
+st.markdown("**A shortcut audit for early-exit neural networks.** "
+            "When a model answers early, can we trust it?")
+demo, findings, method = st.tabs(["Audit an image", "Findings", "Method and limits"])
 with demo:
     demo_tab()
 with findings:
     results_tab()
+with method:
+    method_tab()
