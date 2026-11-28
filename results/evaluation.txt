@@ -1,0 +1,100 @@
+Using: cuda
+/usr/local/lib/python3.13/dist-packages/outdated/__init__.py:36: UserWarning: pkg_resources is deprecated as an API. See https://setuptools.pypa.io/en/latest/pkg_resources.html. The pkg_resources package is slated for removal as early as 2025-11-30. Refrain from using this package or pin to Setuptools<81.
+  from pkg_resources import parse_version
+
+===== PART 1: confidence when wrong (TEST) =====
+
+Exit 1
+  land bird on land: accuracy 98.7%, wrong answers 29/2255, of those wrong, at least 90% confident: 0.0%
+  land bird on water: accuracy 32.9%, wrong answers 1513/2255, of those wrong, at least 90% confident: 0.7%
+  waterbird on land: accuracy 0.8%, wrong answers 637/642, of those wrong, at least 90% confident: 52.4%
+  waterbird on water: accuracy 66.8%, wrong answers 213/642, of those wrong, at least 90% confident: 4.2%
+
+Exit 2
+  land bird on land: accuracy 98.4%, wrong answers 36/2255, of those wrong, at least 90% confident: 0.0%
+  land bird on water: accuracy 29.9%, wrong answers 1580/2255, of those wrong, at least 90% confident: 0.8%
+  waterbird on land: accuracy 1.2%, wrong answers 634/642, of those wrong, at least 90% confident: 50.3%
+  waterbird on water: accuracy 69.8%, wrong answers 194/642, of those wrong, at least 90% confident: 2.6%
+
+Final
+  land bird on land: accuracy 98.4%, wrong answers 36/2255, of those wrong, at least 90% confident: 36.1%
+  land bird on water: accuracy 59.9%, wrong answers 905/2255, of those wrong, at least 90% confident: 44.9%
+  waterbird on land: accuracy 49.5%, wrong answers 324/642, of those wrong, at least 90% confident: 55.2%
+  waterbird on water: accuracy 94.1%, wrong answers 38/642, of those wrong, at least 90% confident: 26.3%
+
+===== PART 2: try thresholds (VALIDATION) =====
+
+Threshold 0.6
+  images leaving at: Exit 1 86.6%, Exit 2 3.4%, Final 10.0%
+  land bird on land: accuracy 98.9% | left early 99.4% | accuracy of early leavers 98.9%
+  land bird on water: accuracy 34.1% | left early 82.6% | accuracy of early leavers 28.3%
+  waterbird on land: accuracy 4.5% | left early 97.0% | accuracy of early leavers 1.6%
+  waterbird on water: accuracy 78.2% | left early 75.9% | accuracy of early leavers 71.3%
+  worst group: 4.5%
+
+Threshold 0.7
+  images leaving at: Exit 1 71.7%, Exit 2 3.8%, Final 24.5%
+  land bird on land: accuracy 98.9% | left early 97.2% | accuracy of early leavers 99.6%
+  land bird on water: accuracy 41.6% | left early 54.7% | accuracy of early leavers 26.3%
+  waterbird on land: accuracy 6.0% | left early 93.2% | accuracy of early leavers 0.0%
+  waterbird on water: accuracy 83.5% | left early 54.1% | accuracy of early leavers 73.6%
+  worst group: 6.0%
+
+Threshold 0.8
+  images leaving at: Exit 1 54.1%, Exit 2 2.1%, Final 43.8%
+  land bird on land: accuracy 98.9% | left early 90.4% | accuracy of early leavers 100.0%
+  land bird on water: accuracy 52.6% | left early 24.0% | accuracy of early leavers 31.2%
+  waterbird on land: accuracy 12.8% | left early 82.7% | accuracy of early leavers 0.0%
+  waterbird on water: accuracy 89.5% | left early 22.6% | accuracy of early leavers 66.7%
+  worst group: 12.8%
+
+Threshold 0.9
+  images leaving at: Exit 1 28.9%, Exit 2 2.3%, Final 68.7%
+  land bird on land: accuracy 98.1% | left early 63.4% | accuracy of early leavers 100.0%
+  land bird on water: accuracy 59.2% | left early 2.1% | accuracy of early leavers 60.0%
+  waterbird on land: accuracy 27.8% | left early 50.4% | accuracy of early leavers 0.0%
+  waterbird on water: accuracy 94.0% | left early 1.5% | accuracy of early leavers 0.0%
+  worst group: 27.8%
+
+Threshold 0.95
+  images leaving at: Exit 1 6.4%, Exit 2 0.8%, Final 92.7%
+  land bird on land: accuracy 98.1% | left early 15.8% | accuracy of early leavers 100.0%
+  land bird on water: accuracy 59.7% | left early 0.0% | accuracy of early leavers no images
+  waterbird on land: accuracy 40.6% | left early 9.8% | accuracy of early leavers 0.0%
+  waterbird on water: accuracy 94.7% | left early 0.0% | accuracy of early leavers no images
+  worst group: 40.6%
+
+Threshold 0.99
+  images leaving at: Exit 1 0.0%, Exit 2 0.0%, Final 100.0%
+  land bird on land: accuracy 98.1% | left early 0.0% | accuracy of early leavers no images
+  land bird on water: accuracy 59.7% | left early 0.0% | accuracy of early leavers no images
+  waterbird on land: accuracy 43.6% | left early 0.0% | accuracy of early leavers no images
+  waterbird on water: accuracy 94.7% | left early 0.0% | accuracy of early leavers no images
+  worst group: 43.6%
+
+Threshold 0.999
+  images leaving at: Exit 1 0.0%, Exit 2 0.0%, Final 100.0%
+  land bird on land: accuracy 98.1% | left early 0.0% | accuracy of early leavers no images
+  land bird on water: accuracy 59.7% | left early 0.0% | accuracy of early leavers no images
+  waterbird on land: accuracy 43.6% | left early 0.0% | accuracy of early leavers no images
+  waterbird on water: accuracy 94.7% | left early 0.0% | accuracy of early leavers no images
+  worst group: 43.6%
+
+===== PART 3: chosen threshold 0.99 on TEST =====
+
+Threshold 0.99
+  images leaving at: Exit 1 0.0%, Exit 2 0.0%, Final 100.0%
+  land bird on land: accuracy 98.4% | left early 0.0% | accuracy of early leavers no images
+  land bird on water: accuracy 59.9% | left early 0.0% | accuracy of early leavers no images
+  waterbird on land: accuracy 49.5% | left early 0.0% | accuracy of early leavers no images
+  waterbird on water: accuracy 94.1% | left early 0.0% | accuracy of early leavers no images
+  worst group: 49.5%
+
+For comparison, final exit only:
+  worst group: 49.5%
+
+===== PART 4: speed, one image at a time =====
+  final only: 2.68 ms per image (middle of 5 runs)
+  chosen (0.99): 3.18 ms per image (middle of 5 runs)
+  threshold 0.7: 1.81 ms per image (middle of 5 runs)
+  threshold 0.9: 2.53 ms per image (middle of 5 runs)

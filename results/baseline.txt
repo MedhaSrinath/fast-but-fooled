@@ -1,0 +1,119 @@
+Using: cuda
+/usr/local/lib/python3.13/dist-packages/outdated/__init__.py:36: UserWarning: pkg_resources is deprecated as an API. See https://setuptools.pypa.io/en/latest/pkg_resources.html. The pkg_resources package is slated for removal as early as 2025-11-30. Refrain from using this package or pin to Setuptools<81.
+  from pkg_resources import parse_version
+Downloading dataset to data/waterbirds_v1.0...
+You can also download the dataset manually at https://wilds.stanford.edu/downloads.
+Downloading https://huggingface.co/datasets/pangwei/wilds-waterbirds/resolve/9df26fc8b17c3e54650b0ee634ab2d7804c638f1/waterbirds_v1.0.tar.gz to data/waterbirds_v1.0/archive.tar.gz
+489291776Byte [00:03, 129556132.62Byte/s]                 
+Extracting data/waterbirds_v1.0/archive.tar.gz to data/waterbirds_v1.0
+
+It took 0.16 minutes to download and uncompress the dataset.
+
+
+train:
+  land bird on land: 3498
+  land bird on water: 184
+  waterbird on land: 56
+  waterbird on water: 1057
+
+val:
+  land bird on land: 467
+  land bird on water: 466
+  waterbird on land: 133
+  waterbird on water: 133
+
+test:
+  land bird on land: 2255
+  land bird on water: 2255
+  waterbird on land: 642
+  waterbird on water: 642
+Downloading: "https://download.pytorch.org/models/resnet18-f37072fd.pth" to /root/.cache/torch/hub/checkpoints/resnet18-f37072fd.pth
+100% 44.7M/44.7M [00:00<00:00, 163MB/s]
+
+Epoch 1: train loss 0.252
+  overall (this split): 71.6%
+  land bird on land: 98.7%
+  land bird on water: 54.1%
+  waterbird on land: 16.5%
+  waterbird on water: 93.2%
+  worst group: 16.5%
+
+Epoch 2: train loss 0.112
+  overall (this split): 73.8%
+  land bird on land: 98.5%
+  land bird on water: 53.4%
+  waterbird on land: 35.3%
+  waterbird on water: 97.0%
+  worst group: 35.3%
+
+Epoch 3: train loss 0.082
+  overall (this split): 79.1%
+  land bird on land: 99.6%
+  land bird on water: 65.7%
+  waterbird on land: 38.3%
+  waterbird on water: 94.7%
+  worst group: 38.3%
+
+Epoch 4: train loss 0.053
+  overall (this split): 81.4%
+  land bird on land: 99.8%
+  land bird on water: 73.6%
+  waterbird on land: 33.1%
+  waterbird on water: 92.5%
+  worst group: 33.1%
+
+Epoch 5: train loss 0.037
+  overall (this split): 81.7%
+  land bird on land: 99.8%
+  land bird on water: 72.5%
+  waterbird on land: 38.3%
+  waterbird on water: 94.0%
+  worst group: 38.3%
+
+Epoch 6: train loss 0.026
+  overall (this split): 79.3%
+  land bird on land: 98.9%
+  land bird on water: 66.7%
+  waterbird on land: 39.1%
+  waterbird on water: 94.7%
+  worst group: 39.1%
+
+Epoch 7: train loss 0.018
+  overall (this split): 79.3%
+  land bird on land: 98.9%
+  land bird on water: 66.7%
+  waterbird on land: 39.1%
+  waterbird on water: 94.7%
+  worst group: 39.1%
+
+Epoch 8: train loss 0.013
+  overall (this split): 80.2%
+  land bird on land: 99.4%
+  land bird on water: 69.1%
+  waterbird on land: 37.6%
+  waterbird on water: 94.0%
+  worst group: 37.6%
+
+Epoch 9: train loss 0.011
+  overall (this split): 80.7%
+  land bird on land: 99.4%
+  land bird on water: 70.6%
+  waterbird on land: 37.6%
+  waterbird on water: 93.2%
+  worst group: 37.6%
+
+Epoch 10: train loss 0.009
+  overall (this split): 81.2%
+  land bird on land: 99.4%
+  land bird on water: 72.1%
+  waterbird on land: 37.6%
+  waterbird on water: 93.2%
+  worst group: 37.6%
+
+TEST results:
+  overall (this split): 80.4%
+  land bird on land: 99.3%
+  land bird on water: 68.1%
+  waterbird on land: 44.9%
+  waterbird on water: 93.0%
+  worst group: 44.9%

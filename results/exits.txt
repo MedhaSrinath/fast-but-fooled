@@ -1,0 +1,262 @@
+Using: cuda
+/usr/local/lib/python3.13/dist-packages/outdated/__init__.py:36: UserWarning: pkg_resources is deprecated as an API. See https://setuptools.pypa.io/en/latest/pkg_resources.html. The pkg_resources package is slated for removal as early as 2025-11-30. Refrain from using this package or pin to Setuptools<81.
+  from pkg_resources import parse_version
+
+Epoch 1: total train loss 1.408
+  Exit 1: overall (this split) 77.8%, worst group 0.0%
+      land bird on land: 100.0%
+      land bird on water: 100.0%
+      waterbird on land: 0.0%
+      waterbird on water: 0.0%
+      waterbird gap: 0.0 points
+      land bird gap: 0.0 points
+  Exit 2: overall (this split) 77.8%, worst group 0.0%
+      land bird on land: 100.0%
+      land bird on water: 100.0%
+      waterbird on land: 0.0%
+      waterbird on water: 0.0%
+      waterbird gap: 0.0 points
+      land bird gap: 0.0 points
+  Final: overall (this split) 71.6%, worst group 17.3%
+      land bird on land: 99.1%
+      land bird on water: 53.9%
+      waterbird on land: 17.3%
+      waterbird on water: 91.7%
+      waterbird gap: 74.4 points
+      land bird gap: 45.3 points
+  saved as best model so far
+
+Epoch 2: total train loss 1.075
+  Exit 1: overall (this split) 77.8%, worst group 0.0%
+      land bird on land: 100.0%
+      land bird on water: 100.0%
+      waterbird on land: 0.0%
+      waterbird on water: 0.0%
+      waterbird gap: 0.0 points
+      land bird gap: 0.0 points
+  Exit 2: overall (this split) 77.8%, worst group 0.0%
+      land bird on land: 100.0%
+      land bird on water: 100.0%
+      waterbird on land: 0.0%
+      waterbird on water: 0.0%
+      waterbird gap: 0.0 points
+      land bird gap: 0.0 points
+  Final: overall (this split) 76.9%, worst group 31.6%
+      land bird on land: 99.4%
+      land bird on water: 62.4%
+      waterbird on land: 31.6%
+      waterbird on water: 94.0%
+      waterbird gap: 62.4 points
+      land bird gap: 36.9 points
+  saved as best model so far
+
+Epoch 3: total train loss 0.937
+  Exit 1: overall (this split) 73.6%, worst group 0.0%
+      land bird on land: 100.0%
+      land bird on water: 87.1%
+      waterbird on land: 0.0%
+      waterbird on water: 6.8%
+      waterbird gap: 6.8 points
+      land bird gap: 12.9 points
+  Exit 2: overall (this split) 73.5%, worst group 0.0%
+      land bird on land: 100.0%
+      land bird on water: 85.2%
+      waterbird on land: 0.0%
+      waterbird on water: 12.8%
+      waterbird gap: 12.8 points
+      land bird gap: 14.8 points
+  Final: overall (this split) 78.4%, worst group 34.6%
+      land bird on land: 99.4%
+      land bird on water: 65.5%
+      waterbird on land: 34.6%
+      waterbird on water: 94.0%
+      waterbird gap: 59.4 points
+      land bird gap: 33.9 points
+  saved as best model so far
+
+Epoch 4: total train loss 0.805
+  Exit 1: overall (this split) 65.4%, worst group 0.0%
+      land bird on land: 99.6%
+      land bird on water: 57.1%
+      waterbird on land: 0.0%
+      waterbird on water: 39.8%
+      waterbird gap: 39.8 points
+      land bird gap: 42.5 points
+  Exit 2: overall (this split) 63.7%, worst group 0.8%
+      land bird on land: 99.4%
+      land bird on water: 51.3%
+      waterbird on land: 0.8%
+      waterbird on water: 45.1%
+      waterbird gap: 44.4 points
+      land bird gap: 48.1 points
+  Final: overall (this split) 77.2%, worst group 36.1%
+      land bird on land: 99.1%
+      land bird on water: 62.4%
+      waterbird on land: 36.1%
+      waterbird on water: 93.2%
+      waterbird gap: 57.1 points
+      land bird gap: 36.7 points
+  saved as best model so far
+
+Epoch 5: total train loss 0.721
+  Exit 1: overall (this split) 60.4%, worst group 1.5%
+      land bird on land: 98.5%
+      land bird on water: 38.6%
+      waterbird on land: 1.5%
+      waterbird on water: 61.7%
+      waterbird gap: 60.2 points
+      land bird gap: 59.9 points
+  Exit 2: overall (this split) 59.0%, worst group 1.5%
+      land bird on land: 98.5%
+      land bird on water: 35.0%
+      waterbird on land: 1.5%
+      waterbird on water: 61.7%
+      waterbird gap: 60.2 points
+      land bird gap: 63.5 points
+  Final: overall (this split) 77.8%, worst group 39.8%
+      land bird on land: 98.5%
+      land bird on water: 63.3%
+      waterbird on land: 39.8%
+      waterbird on water: 94.0%
+      waterbird gap: 54.1 points
+      land bird gap: 35.2 points
+  saved as best model so far
+
+Epoch 6: total train loss 0.666
+  Exit 1: overall (this split) 59.0%, worst group 2.3%
+      land bird on land: 98.5%
+      land bird on water: 33.5%
+      waterbird on land: 2.3%
+      waterbird on water: 66.2%
+      waterbird gap: 63.9 points
+      land bird gap: 65.0 points
+  Exit 2: overall (this split) 57.9%, worst group 1.5%
+      land bird on land: 98.3%
+      land bird on water: 30.7%
+      waterbird on land: 1.5%
+      waterbird on water: 67.7%
+      waterbird gap: 66.2 points
+      land bird gap: 67.6 points
+  Final: overall (this split) 76.7%, worst group 43.6%
+      land bird on land: 98.1%
+      land bird on water: 59.7%
+      waterbird on land: 43.6%
+      waterbird on water: 94.7%
+      waterbird gap: 51.1 points
+      land bird gap: 38.4 points
+  saved as best model so far
+
+Epoch 7: total train loss 0.612
+  Exit 1: overall (this split) 59.0%, worst group 2.3%
+      land bird on land: 98.3%
+      land bird on water: 32.8%
+      waterbird on land: 2.3%
+      waterbird on water: 69.2%
+      waterbird gap: 66.9 points
+      land bird gap: 65.5 points
+  Exit 2: overall (this split) 57.7%, worst group 1.5%
+      land bird on land: 98.3%
+      land bird on water: 28.8%
+      waterbird on land: 1.5%
+      waterbird on water: 72.9%
+      waterbird gap: 71.4 points
+      land bird gap: 69.5 points
+  Final: overall (this split) 81.5%, worst group 38.3%
+      land bird on land: 99.4%
+      land bird on water: 73.2%
+      waterbird on land: 38.3%
+      waterbird on water: 91.0%
+      waterbird gap: 52.6 points
+      land bird gap: 26.2 points
+
+Epoch 8: total train loss 0.589
+  Exit 1: overall (this split) 59.0%, worst group 2.3%
+      land bird on land: 98.5%
+      land bird on water: 32.4%
+      waterbird on land: 2.3%
+      waterbird on water: 70.7%
+      waterbird gap: 68.4 points
+      land bird gap: 66.1 points
+  Exit 2: overall (this split) 57.4%, worst group 2.3%
+      land bird on land: 98.5%
+      land bird on water: 27.5%
+      waterbird on land: 2.3%
+      waterbird on water: 72.9%
+      waterbird gap: 70.7 points
+      land bird gap: 71.0 points
+  Final: overall (this split) 82.7%, worst group 39.8%
+      land bird on land: 99.4%
+      land bird on water: 75.8%
+      waterbird on land: 39.8%
+      waterbird on water: 91.7%
+      waterbird gap: 51.9 points
+      land bird gap: 23.6 points
+
+Epoch 9: total train loss 0.564
+  Exit 1: overall (this split) 57.8%, worst group 2.3%
+      land bird on land: 98.3%
+      land bird on water: 29.0%
+      waterbird on land: 2.3%
+      waterbird on water: 72.2%
+      waterbird gap: 69.9 points
+      land bird gap: 69.3 points
+  Exit 2: overall (this split) 56.2%, worst group 2.3%
+      land bird on land: 98.3%
+      land bird on water: 24.2%
+      waterbird on land: 2.3%
+      waterbird on water: 74.4%
+      waterbird gap: 72.2 points
+      land bird gap: 74.0 points
+  Final: overall (this split) 80.9%, worst group 39.8%
+      land bird on land: 98.9%
+      land bird on water: 71.2%
+      waterbird on land: 39.8%
+      waterbird on water: 92.5%
+      waterbird gap: 52.6 points
+      land bird gap: 27.7 points
+
+Epoch 10: total train loss 0.556
+  Exit 1: overall (this split) 57.8%, worst group 3.0%
+      land bird on land: 98.3%
+      land bird on water: 28.3%
+      waterbird on land: 3.0%
+      waterbird on water: 73.7%
+      waterbird gap: 70.7 points
+      land bird gap: 70.0 points
+  Exit 2: overall (this split) 56.2%, worst group 3.0%
+      land bird on land: 98.3%
+      land bird on water: 23.8%
+      waterbird on land: 3.0%
+      waterbird on water: 75.2%
+      waterbird gap: 72.2 points
+      land bird gap: 74.5 points
+  Final: overall (this split) 84.3%, worst group 36.8%
+      land bird on land: 99.6%
+      land bird on water: 80.7%
+      waterbird on land: 36.8%
+      waterbird on water: 91.0%
+      waterbird gap: 54.1 points
+      land bird gap: 18.9 points
+
+TEST results (every image answered at every exit):
+  Exit 1: overall (this split) 58.7%, worst group 0.8%
+      land bird on land: 98.7%
+      land bird on water: 32.9%
+      waterbird on land: 0.8%
+      waterbird on water: 66.8%
+      waterbird gap: 66.0 points
+      land bird gap: 65.8 points
+  Exit 2: overall (this split) 57.8%, worst group 1.2%
+      land bird on land: 98.4%
+      land bird on water: 29.9%
+      waterbird on land: 1.2%
+      waterbird on water: 69.8%
+      waterbird gap: 68.5 points
+      land bird gap: 68.5 points
+  Final: overall (this split) 77.5%, worst group 49.5%
+      land bird on land: 98.4%
+      land bird on water: 59.9%
+      waterbird on land: 49.5%
+      waterbird on water: 94.1%
+      waterbird gap: 44.5 points
+      land bird gap: 38.5 points
