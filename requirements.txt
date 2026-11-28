@@ -1,3 +1,9 @@
-streamlit
-pandas
+torch
+torchvision
+streamlit>=1.50
+pillow
 numpy
+matplotlib
+wilds
+onnx
+onnxruntime
