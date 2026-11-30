@@ -29,7 +29,26 @@ def load_model(filename):
 
 
 def overlay(image, cam, strength):
-    colours = matplotlib.colormaps["jet"](cam.numpy())[..., :3] * 255
+    """Blend a Grad‑CAM heatmap with the original image.
+
+    * `image` – the original uploaded PIL image (arbitrary size).
+    * `cam`   – a torch tensor (C×H×W or H×W) produced by Grad‑CAM at 224×224.
+    * `strength` – blending factor (0‑1).
+
+    The heatmap is resized to the image's dimensions before colour mapping
+    and blending, preserving the original image size.
+    """
+    # Convert cam to a NumPy array on CPU and normalise to [0,1]
+    cam_np = cam.squeeze().cpu().numpy()
+    # Ensure the heatmap is in the range [0,1]
+    cam_np = (cam_np - cam_np.min()) / (cam_np.max() - cam_np.min() + 1e-8)
+    # Resize heatmap to the original image size using bilinear interpolation
+    cam_img = Image.fromarray((cam_np * 255).astype(np.uint8), mode='L')
+    cam_resized = cam_img.resize(image.size, resample=Image.BILINEAR)
+    cam_resized = np.array(cam_resized).astype(float) / 255.0
+    # Apply jet colormap
+    colours = matplotlib.colormaps["jet"](cam_resized)[..., :3] * 255
+    # Blend with original image
     mixed = (1 - strength) * np.asarray(image, dtype=float) + strength * colours
     return Image.fromarray(mixed.astype(np.uint8))
 
@@ -79,6 +98,7 @@ def audit(name, image, level, truth, show_maps, strength):
     if not (ROOT / "models" / info["file"]).exists():
         st.error(f"Missing file: models/{info['file']}")
         return
+    # Use the shared transform that includes resizing and normalisation
     results = gradcam(load_model(info["file"]), transform(image).unsqueeze(0))
     stop = stopping_exit(results, level)
     verdict(results, stop, truth)
@@ -87,7 +107,7 @@ def audit(name, image, level, truth, show_maps, strength):
         with column, st.container(border=True):
             status = "Stops here" if i == stop else ("Not needed" if i > stop else "Passed on")
             colour = "blue" if i == stop else "gray"
-            st.markdown(f"**{EXITS[i]}** &nbsp; :{colour}-badge[{status}]")
+            st.markdown(f"**{EXITS[i]}** \u0026nbsp; :{colour}-badge[{status}]")
             picture = overlay(image, cam, strength) if show_maps else image
             st.image(picture, width="stretch")
             st.markdown(f"#### {CLASSES[pred].capitalize()}")
@@ -110,7 +130,7 @@ def demo_tab():
         view = st.radio("Model", list(MODELS) + ["Compare both"])
         level = st.slider("Confidence needed to stop early", 0.50, 1.00, 0.90, 0.01)
         st.caption("Chosen on validation data: Original 0.99, Balanced 0.60. "
-                   "Use the slider to explore.")
+                    "Use the slider to explore.")
         show_maps = st.toggle("Show Grad-CAM", value=True)
         strength = st.slider("Heatmap strength", 0.1, 0.7, 0.4, 0.05,
                              disabled=not show_maps)
@@ -129,7 +149,7 @@ def demo_tab():
         except (OSError, ValueError):
             st.error("That file could not be read as an image.")
             return
-        image = image.resize((224, 224))   # same resizing as in training
+        # No explicit Pillow resize here; the transform applied in `audit` handles resizing.
         truth = CLASSES.index(answer) if answer in CLASSES else None
 
         for name in (list(MODELS) if view == "Compare both" else [view]):
@@ -137,9 +157,9 @@ def demo_tab():
             audit(name, image, level, truth, show_maps, strength)
 
         st.caption("All three exits run here for comparison, so this screen does not "
-                   "measure speed. Heatmaps are scaled separately and are clues, not "
-                   "proof. The model only knows 'land bird' and 'waterbird', even for "
-                   "a picture with no bird.")
+                    "measure speed. Heatmaps are scaled separately and are clues, not "
+                    "proof. The model only knows 'land bird' and 'waterbird', even for "
+                    "a picture with no bird.")
 
 
 def results_tab():
@@ -147,9 +167,9 @@ def results_tab():
     a, b, c = st.columns(3)
     a.metric("Worst-group test accuracy", "59.3%", "+9.8 points vs original", border=True)
     b.metric("8-bit model size", "11.3 MB", "-33.4 MB from 32-bit", delta_color="inverse",
-             border=True)
+              border=True)
     c.metric("Balanced worst group at 8-bit", "55.6%", "-3.7 points vs 32-bit",
-             border=True)
+              border=True)
 
     st.subheader("Worst-group test accuracy (%) at each exit")
     st.caption("Every test image is answered at every exit.")
@@ -160,18 +180,18 @@ def results_tab():
 
     st.subheader("Early exiting, original model")
     st.table({"Level": ["0.7", "0.9", "0.95", "0.99"],
-              "Reached final exit (validation)": ["24.5%", "68.7%", "92.7%", "100%"],
-              "Worst group (validation)": ["6.0%", "27.8%", "40.6%", "43.6%"]})
+               "Reached final exit (validation)": ["24.5%", "68.7%", "92.7%", "100%"],
+               "Worst group (validation)": ["6.0%", "27.8%", "40.6%", "43.6%"]})
     st.write("On a Colab GPU, level 0.7 took 1.81 ms per image against 2.68 ms for "
-             "the final exit only. The balanced model had no early exits on validation "
-             "at the tested levels (0.6 and higher).")
+              "the final exit only. The balanced model had no early exits on validation "
+              "at the tested levels (0.6 and higher).")
 
     st.subheader("Quantization, final exit (test, CPU)")
     st.table({"Model": ["Original 32-bit", "Original 8-bit",
                         "Balanced 32-bit", "Balanced 8-bit"],
-              "Size (MB)": ["44.7", "11.3", "44.7", "11.3"],
-              "Worst group": ["49.5%", "47.0%", "59.3%", "55.6%"],
-              "Time, all exits (ms)": ["40.57", "26.20", "35.90", "23.48"]})
+               "Size (MB)": ["44.7", "11.3", "44.7", "11.3"],
+               "Worst group": ["49.5%", "47.0%", "59.3%", "55.6%"],
+               "Time, all exits (ms)": ["40.57", "26.20", "35.90", "23.48"]})
 
     st.subheader("Grad-CAM examples")
     for title, file in [("Original", "gradcam_resnet18_exits.png"),
@@ -185,21 +205,21 @@ def results_tab():
 def method_tab():
     st.subheader("The question")
     st.write("Early-exit networks can answer before using all their layers. Do those "
-             "early answers rely on shortcuts such as the background?")
+              "early answers rely on shortcuts such as the background?")
     st.subheader("How we test it")
     st.markdown(
-        "- **Model:** ResNet-18 with exits after layer2, layer3 and layer4\n"
-        "- **Data:** Waterbirds, where bird type and background are often linked\n"
+        "- **Model:** ResNet-18 with exits after layer2, layer3 and layer4\\n"
+        "- **Data:** Waterbirds, where bird type and background are often linked\\n"
         "- **Training:** the three exit losses are added; one version samples the "
-        "four groups equally on average\n"
+        "four groups equally on average\\n"
         "- **Checks:** accuracy for each group, confident mistakes, exit levels, "
         "speed, Grad-CAM and 8-bit quantization")
     st.subheader("Limits")
     st.markdown(
-        "- One training run of each model\n"
+        "- One training run of each model\\n"
         "- A benchmark with birds placed on backgrounds, so results may not carry "
-        "over to real photos\n"
-        "- Group gaps and heatmaps do not prove why a single answer was given\n"
+        "over to real photos\\n"
+        "- Group gaps and heatmaps do not prove why a single answer was given\\n"
         "- This demo runs the 32-bit PyTorch models")
 
 
@@ -207,6 +227,7 @@ st.set_page_config(page_title="Fast but Fooled?", page_icon="🔎", layout="wide
 st.title("Fast but Fooled?")
 st.markdown("**A shortcut audit for early-exit neural networks.** "
             "When a model answers early, can we trust it?")
+
 demo, findings, method = st.tabs(["Audit an image", "Findings", "Method and limits"])
 with demo:
     demo_tab()
