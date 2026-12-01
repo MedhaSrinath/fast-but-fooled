@@ -76,19 +76,39 @@ def level_guide(results):
 
 
 def verdict(results, stop, truth):
+    """Render a coloured verdict card.
+    Colours:
+    - Plum #7C2D5E for correct predictions
+    - Brick red #B23A2B for wrong predictions
+    - Amber #B7791F for early‑exit warning (when final exit disagrees)
+    - Default text colour for neutral/info.
+    """
     pred, conf, _ = results[stop]
     final = results[2][0]
     label = "Final exit" if stop == 2 else EXITS[stop]
-    text = f"**{label} answers: {CLASSES[pred]}** ({conf:.1%} confident)"
+    base = f"**{label} answers:** {CLASSES[pred]} ({conf:.1%} confident)"
     if truth is not None:
         if pred == truth:
-            st.success(text + ". This matches the actual bird type.", icon="✅")
+            colour = "#7C2D5E"  # plum
+            icon = "✓"
+            message = f"{icon} {base}. True label: {CLASSES[truth]}."
         else:
-            st.error(text + f". Wrong: the actual type is {CLASSES[truth]}.", icon="🚨")
+            colour = "#B23A2B"  # brick red
+            icon = "✕"
+            message = f"{icon} {base}. Wrong: actual type is {CLASSES[truth]}."
     elif pred != final:
-        st.warning(text + f". The final exit disagrees: {CLASSES[final]}.", icon="⚠️")
+        colour = "#B7791F"  # amber
+        icon = "!"
+        message = f"{icon} {base}. Final exit disagrees: {CLASSES[final]}."
     else:
-        st.info(text + ".", icon="🔎")
+        colour = "#2B2523"  # default text colour background
+        message = base + "."
+    # Card styling
+    st.markdown(
+        f"<div style='background:{colour};color:#FAF6F0;padding:12px;border-radius:8px;'>"
+        f"{message}</div>",
+        unsafe_allow_html=True,
+    )
     if stop < 2 and pred != final:
         st.caption("Stopping early changes the answer for this image.")
 
@@ -106,15 +126,15 @@ def audit(name, image, level, truth, show_maps, strength):
     for i, (column, (pred, conf, cam)) in enumerate(zip(st.columns(3), results)):
         with column, st.container(border=True):
             status = "Stops here" if i == stop else ("Not needed" if i > stop else "Passed on")
-            colour = "blue" if i == stop else "gray"
-            st.markdown(f"**{EXITS[i]}** \u0026nbsp; :{colour}-badge[{status}]")
+            st.markdown(f"**{EXITS[i]}** – {status}")
             picture = overlay(image, cam, strength) if show_maps else image
             st.image(picture, width="stretch")
             st.markdown(f"#### {CLASSES[pred].capitalize()}")
             st.progress(conf, text=f"{conf:.1%} confident")
             if truth is not None:
-                st.markdown(":green-badge[Correct]" if pred == truth
-                            else ":red-badge[Wrong]")
+                label = "Correct" if pred == truth else "Wrong"
+                colour = "#7C2D5E" if pred == truth else "#B23A2B"
+                st.markdown(f"<div style='color:{colour};font-weight:bold;'>{label}</div>", unsafe_allow_html=True)
             if show_maps and cam.max() == 0:
                 st.caption("Blank heatmap")
 
@@ -123,43 +143,54 @@ def audit(name, image, level, truth, show_maps, strength):
 
 
 def demo_tab():
-    controls, output = st.columns([1, 3], gap="large")
-    with controls:
-        upload = st.file_uploader("Bird image", type=["jpg", "jpeg", "png"])
+    # Sidebar holds all controls *except* the upload widget
+    with st.sidebar:
         answer = st.selectbox("Actual bird type", ["Not given"] + CLASSES)
         view = st.radio("Model", list(MODELS) + ["Compare both"])
         level = st.slider("Confidence needed to stop early", 0.50, 1.00, 0.90, 0.01)
-        st.caption("Chosen on validation data: Original 0.99, Balanced 0.60. "
-                    "Use the slider to explore.")
-        show_maps = st.toggle("Show Grad-CAM", value=True)
-        strength = st.slider("Heatmap strength", 0.1, 0.7, 0.4, 0.05,
-                             disabled=not show_maps)
+        st.caption(
+            "Chosen on validation data: Original 0.99, Balanced 0.60. Use the slider to explore."
+        )
+        show_maps = st.toggle("Show Grad‑CAM", value=True)
+        strength = st.slider(
+            "Heatmap strength",
+            0.1,
+            0.7,
+            0.4,
+            0.05,
+            disabled=not show_maps,
+        )
 
-    with output:
-        if upload is None:
-            with st.container(border=True):
-                st.markdown("### Start an audit\n"
-                            "1. Upload a picture of a bird. Try one on an unusual "
-                            "background.\n"
-                            "2. Tell the app the actual bird type, if you know it.\n"
-                            "3. Move the confidence level and watch where the model stops.")
-            return
-        try:
-            image = ImageOps.exif_transpose(Image.open(upload)).convert("RGB")
-        except (OSError, ValueError):
-            st.error("That file could not be read as an image.")
-            return
-        # No explicit Pillow resize here; the transform applied in `audit` handles resizing.
-        truth = CLASSES.index(answer) if answer in CLASSES else None
+    # Upload widget placed in the main pane (center of the screen)
+    upload = st.file_uploader("Upload bird image", type=["jpg", "jpeg", "png"])
+    if upload is None:
+        st.info("Upload a bird image to start the audit.")
+        return
 
-        for name in (list(MODELS) if view == "Compare both" else [view]):
-            st.subheader(f"{name} model")
-            audit(name, image, level, truth, show_maps, strength)
+    try:
+        image = ImageOps.exif_transpose(Image.open(upload)).convert("RGB")
+    except (OSError, ValueError):
+        st.error("That file could not be read as an image.")
+        return
+    # No explicit Pillow resize here; the transform applied in `audit` handles resizing.
+    truth = CLASSES.index(answer) if answer in CLASSES else None
 
-        st.caption("All three exits run here for comparison, so this screen does not "
-                    "measure speed. Heatmaps are scaled separately and are clues, not "
-                    "proof. The model only knows 'land bird' and 'waterbird', even for "
-                    "a picture with no bird.")
+    # Main display – keep everything on one screen
+    if view == "Compare both":
+        cols = st.columns(2)
+        for col, name in zip(cols, list(MODELS)):
+            with col:
+                st.subheader(f"{name} model")
+                audit(name, image, level, truth, show_maps, strength)
+    else:
+        st.subheader(f"{view} model")
+        audit(view, image, level, truth, show_maps, strength)
+
+    st.caption(
+        "All three exits run here for comparison, so this screen does not measure speed. "
+        "Heatmaps are scaled separately and are clues, not proof. The model only knows "
+        "'land bird' and 'waterbird', even for a picture with no bird."
+    )
 
 
 def results_tab():
@@ -208,18 +239,18 @@ def method_tab():
               "early answers rely on shortcuts such as the background?")
     st.subheader("How we test it")
     st.markdown(
-        "- **Model:** ResNet-18 with exits after layer2, layer3 and layer4\\n"
-        "- **Data:** Waterbirds, where bird type and background are often linked\\n"
+        "- **Model:** ResNet-18 with exits after layer2, layer3 and layer4\n"
+        "- **Data:** Waterbirds, where bird type and background are often linked\n"
         "- **Training:** the three exit losses are added; one version samples the "
-        "four groups equally on average\\n"
+        "four groups equally on average\n"
         "- **Checks:** accuracy for each group, confident mistakes, exit levels, "
         "speed, Grad-CAM and 8-bit quantization")
     st.subheader("Limits")
     st.markdown(
-        "- One training run of each model\\n"
+        "- One training run of each model\n"
         "- A benchmark with birds placed on backgrounds, so results may not carry "
-        "over to real photos\\n"
-        "- Group gaps and heatmaps do not prove why a single answer was given\\n"
+        "over to real photos\n"
+        "- Group gaps and heatmaps do not prove why a single answer was given\n"
         "- This demo runs the 32-bit PyTorch models")
 
 
